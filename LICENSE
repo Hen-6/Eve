@@ -1,0 +1,32 @@
+# AGPL-3.0 License
+
+Copyright (C) 2026 Henry
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/agpl-3.0.txt>.
+
+## Summary (non-binding)
+
+- **Allowed**: personal use, modification, private redistribution, study.
+- **Required (copyleft)**: any modified version that is made available over a
+  network **must** also be made available in full source under this license.
+- **Not allowed**: relicensing under more permissive terms; closed-source
+  commercialization of modified versions.
+- **Commercial use** of modified versions requires the full corresponding
+  source to be published to anyone interacting with the service.
+
+This is stricter than MIT (which permits unrestricted commercial use) but is
+the canonical copyleft license for network-accessed software. For a stricter
+option (no commercial use at all) see also AGPL-3.0 + `Commons Clause`-style
+addenda, but those are not OSI-approved and harder to enforce; AGPL-3.0 is the
+practical strong-copyleft choice.

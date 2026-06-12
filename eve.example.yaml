@@ -1,0 +1,132 @@
+# Eve configuration template
+# ─────────────────────────────────────────────────────────────
+# Copy this file to `eve.config.yaml` (which is gitignored) and
+# fill in your own values. Eve will not run without a config file.
+#
+# This template exists so the public repo can show the *shape* of
+# the config without leaking anyone's actual server IPs, API keys,
+# model paths, or backend choices.
+# ─────────────────────────────────────────────────────────────
+
+eve:
+  # Display name and wake word
+  name: "Eve"
+  wake_word: "Eve"
+
+  # Where Eve stores runtime state (sessions, jobs, logs, usage)
+  state_dir: "~/.eve"
+  # Where Eve stores downloaded models
+  model_cache_dir: "~/.eve/models"
+
+# ─── Live2D avatar ────────────────────────────────────────────
+avatar:
+  # Absolute path to a directory of Live2D models
+  # Each subdirectory should contain a .model3.json file
+  models_dir: "~/Live2D/models"
+  # Default model directory name (must be a subdirectory of models_dir)
+  default_model: "default_character"
+  # Switchable by voice command ("Eve, switch to <name>")
+
+# ─── Voice pipeline ───────────────────────────────────────────
+voice:
+  wake_word:
+    engine: "openwakeword"   # openwakeword | picovoice
+    # openwakeword: train a custom model from text only
+    # picovoice: requires access_key (limited free tier)
+    threshold: 0.4
+    model_path: null          # auto-discover if null
+
+  asr:
+    engine: "moonshine"      # moonshine | whisper_cpp | sherpa_onnx
+    model_size: "medium"      # tiny | small | medium  (moonshine)
+    language: "en"
+
+  tts:
+    primary:
+      engine: "kokoro"       # kokoro | edge_tts | openvoice | fish_speech
+      voice: "default"
+    fallback:
+      engine: "edge_tts"     # used if primary fails
+      voice: "en-US-AriaNeural"
+    voice_clone:
+      enabled: false
+      engine: "openvoice"    # openvoice | cosyvoice
+      # Path to a 10s+ reference audio sample for cloning
+      reference_audio: null
+
+# ─── LLM (conversational layer) ───────────────────────────────
+llm:
+  # Pluggable. Any OpenAI-compatible API works.
+  provider: "openai-compatible"  # openai-compatible | anthropic | ollama
+  base_url: "https://your-llm-endpoint.example.com/v1"
+  api_key_env: "EVE_LLM_API_KEY"  # read from env, never hardcode
+  model: "your-model-name"
+  # Optional: separate fast model for routing decisions
+  router_model: null
+
+# ─── Remote agent connector (formerly "Hermes") ───────────────
+# This is the host that runs your remote agent CLI. The example
+# uses generic placeholders. Fill in your own.
+remote_agent:
+  enabled: true
+  ssh_host: "user@your-server.example.com"
+  ssh_options: []
+  # Absolute path to the remote agent binary
+  binary: "/path/to/your-agent-cli"
+  # Default one-shot flag for non-interactive use.
+  # Override if your agent's CLI uses a different flag.
+  oneshot_flag: "--query"   # e.g. --query, -q, --oneshot, -z
+  quiet_flag: "--quiet"     # suppress banner/spinner
+  source_tag: "eve"         # so sessions don't pollute your user list
+  default_timeout_seconds: 300
+  # Allowlist of provider names your agent supports (for sanity checks)
+  allowed_providers: []
+
+# ─── Claude Code connector ────────────────────────────────────
+claude_code:
+  enabled: true
+  binary: "claude"          # path to the claude CLI
+  # The full flag set is documented in docs/command-catalog-spec.md
+  permission_mode: "bypassPermissions"
+  allowed_tools: "Read,Glob,Grep,Write,Edit,MultiEdit,Bash"
+  default_timeout_seconds: 300
+
+# ─── Command catalog ──────────────────────────────────────────
+# The markdown file the LLM reads at decision time to know what
+# commands it can run. Edit freely; treat as code (hash-verified
+# at startup).
+catalog:
+  path: "~/Eve/catalog.md"
+  hash_path: "~/.eve/state/catalog.sha256"
+  enforce_signature: true   # refuse to run if hash mismatches
+
+# ─── Privacy / safety ─────────────────────────────────────────
+privacy:
+  # When true, never send audio to cloud TTS (disables Edge TTS fallback)
+  local_only_tts: false
+  # When true, Eve never captures the screen (overrides voice request)
+  screen_capture_opt_in: false
+  # Path filter: Eve refuses to read/write files matching these patterns
+  file_denylist:
+    - "~/.ssh/**"
+    - "~/.aws/**"
+    - "~/.gnupg/**"
+    - "**/*.key"
+    - "**/*.pem"
+  # Command pattern filter: Eve asks before running any command matching these
+  destructive_command_patterns:
+    - "rm\\s+-rf"
+    - "mkfs"
+    - "dd\\s+if="
+    - "curl.*\\|.*sh"
+    - ":(){\\s*:|:&\\s*};:"   # fork bomb
+
+# ─── Logging ──────────────────────────────────────────────────
+logging:
+  usage_log: "~/.eve/usage.log"
+  job_log_dir: "~/.eve/jobs"
+  retention_days: 7          # auto-purge older logs
+  redact_patterns:           # regex patterns to redact from logs
+    - "sk-[A-Za-z0-9_-]{20,}"
+    - "sk-or-[A-Za-z0-9_-]{20,}"
+    - "gho_[A-Za-z0-9_]+"

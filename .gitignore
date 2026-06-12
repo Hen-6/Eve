@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Eve runtime
+runtime/
+sessions/
+*.log
+eve.config.yaml
+~/.eve/
+!eve.example.yaml
+
+# OS
+.DS_Store
+
+# Secrets / state
+.env
+.env.local
+*.key
+*.pem
